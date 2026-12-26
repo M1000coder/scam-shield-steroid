@@ -1,0 +1,9 @@
+{
+  "repo": "scam-shield-steroid",
+  "url": "https://github.com/M1000coder/scam-shield-steroid",
+  "description": "Paste a suspicious link or message: spot brand copies and check the company in official registries before you pay.",
+  "topics": ["anti-scam", "phishing", "browser-extension", "security", "local-first", "france", "javascript"],
+  "homepage": "https://m1000coder.github.io/scam-shield-steroid/",
+  "pages": { "source": "main", "path": "/(root)" },
+  "social_preview": "social-preview.png"
+}

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scam Shield — vérifier un site, une entreprise, un message avant de payer</title>
+<meta name="description" content="Analyse locale d’un lien, d’un domaine, d’une entreprise ou d’un message : copies de marques, typosquatting, homoglyphes, âge du domaine, DNS, certificats et registre officiel des entreprises. Score prudent, jamais une garantie.">
+<style>
+:root{--bg:#0b1220;--card:#121c30;--card2:#0f1830;--text:#eef3ff;--muted:#a9b8d6;--accent:#ffb020;--good:#2ecc71;--warn:#ffb020;--bad:#ff5a5a;--crit:#ff2e63;--border:#24365c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d3468,transparent),var(--bg);color:var(--text);line-height:1.55}
+a{color:#8ec5ff}header,main,footer{max-width:1060px;margin:auto;padding:20px}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.hero img{width:84px;height:84px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.08;margin:8px 0}.tag{color:var(--muted);max-width:720px}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+label{font-weight:650;display:block;margin:10px 0 6px}
+textarea,input,select{width:100%;background:#0a1428;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:92px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{background:var(--accent);color:#1a1200;border:0;border-radius:999px;padding:11px 18px;font-weight:750;cursor:pointer;font:inherit}
+button.secondary{background:#1b2b4d;color:var(--text);border:1px solid var(--border)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8ec5ff;outline-offset:2px}
+.score{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.gauge{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,#2ecc71) calc(var(--p,0)*1%),#22345c 0)}
+.gauge div{width:104px;height:104px;border-radius:50%;background:var(--card2);display:grid;place-items:center;text-align:center;font-weight:850;font-size:30px}
+.gauge small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:750;font-size:13px}
+.b-faible{background:#123d27;color:#7dffa9}.b-verifier{background:#4a3603;color:#ffd97a}.b-eleve{background:#4d1f03;color:#ffb37a}.b-critique{background:#4d0a22;color:#ff9db8}
+.finding{border-left:5px solid var(--border);padding:9px 12px;margin:9px 0;background:rgba(255,255,255,.03);border-radius:0 12px 12px 0}
+.finding.critical{border-color:var(--crit)}.finding.high{border-color:var(--bad)}.finding.medium{border-color:var(--warn)}.finding.good{border-color:var(--good)}.finding.low{border-color:#7aa2ff}
+.pts{float:right;color:var(--muted);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.muted{color:var(--muted)}code{background:#0a1428;padding:2px 6px;border-radius:6px;word-break:break-all}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+details{margin:10px 0}summary{cursor:pointer;font-weight:700}
+.sample{font-size:14px;padding:8px 12px}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:640px){.gauge{width:112px;height:112px}.gauge div{width:88px;height:88px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <img src="assets/logo.svg" alt="">
+    <div>
+      <h1>Un lien douteux ? Vérifie avant de cliquer, payer ou signer.</h1>
+      <p class="tag">Scam Shield repère les copies de marques, domaines piégés, entreprises introuvables et messages d’arnaque — d’abord <strong>localement, sans rien envoyer</strong>, puis, seulement si tu cliques, auprès de sources officielles gratuites. Score prudent : jamais « garanti sûr ».</p>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="card" aria-labelledby="check-title">
+    <h2 id="check-title">1. Colle ce que tu as reçu</h2>
+    <label for="input">Lien, domaine, e-mail, SIREN/SIRET, n° TVA ou texte du message</label>
+    <textarea id="input" placeholder="Ex. https://paypa1-secure.example/login ou le texte d’un SMS de colis…"></textarea>
+    <label for="company">Entreprise à vérifier au registre officiel (optionnel)</label>
+    <input id="company" placeholder="Nom de l’entreprise ou SIREN — ex. Boulangerie Dupont">
+    <div class="row">
+      <button id="analyze" type="button">Analyser localement</button>
+      <button id="online" type="button" class="secondary">Vérifier aussi en ligne (sources officielles)</button>
+      <button id="clear" type="button" class="secondary">Effacer</button>
+    </div>
+    <p class="muted">L’analyse locale ne quitte pas ton navigateur. La vérification en ligne envoie uniquement le domaine / le nom d’entreprise aux sources listées plus bas.</p>
+    <div class="row" aria-label="Exemples">
+      <button class="secondary sample" data-sample="https://www.paypal.com/fr/home" type="button">Exemple : domaine officiel</button>
+      <button class="secondary sample" data-sample="https://paypal.com.secure-login.example/verify" type="button">Exemple : marque en sous-domaine</button>
+      <button class="secondary sample" data-sample="Votre colis est bloqué. Payez 1,99 € de frais de douane sous 24h : https://laposte-livraison.example/payer" type="button">Exemple : SMS colis</button>
+      <button class="secondary sample" data-sample="443061841" type="button">Exemple : SIREN</button>
+    </div>
+  </section>
+
+  <section class="card" id="result-card" hidden aria-live="polite">
+    <h2>2. Résultat</h2>
+    <div class="score">
+      <div class="gauge" id="gauge"><div><span id="score-num">–</span><small>risque / 100</small></div></div>
+      <div>
+        <p>Verdict : <span class="badge" id="verdict">–</span></p>
+        <p class="muted" id="confidence"></p>
+        <p class="muted" id="target"></p>
+        <div class="row">
+          <button id="allow" type="button" class="secondary">Marquer comme connu (liste locale)</button>
+          <button id="block" type="button" class="secondary">Bloquer ce domaine (liste locale)</button>
+          <button id="copy-report" type="button" class="secondary">Copier le rapport</button>
+        </div>
+      </div>
+    </div>
+    <h3>Indices trouvés</h3>
+    <div id="findings"></div>
+    <h3>Quoi faire maintenant</h3>
+    <ul id="advice"></ul>
+    <div id="online-results"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Comparer un favicon / logo</h2>
+    <p class="muted">Une copie de site vole souvent le logo. Charge l’icône du site suspect et celle du site officiel : la similarité est calculée localement (empreinte visuelle). Un logo identique sur un domaine non officiel est un signal fort ; un logo différent ne prouve rien.</p>
+    <div class="grid">
+      <div><label for="fav-site">Icône du site suspect</label><input id="fav-site" type="file" accept="image/*"></div>
+      <div><label for="fav-official">Icône officielle de la marque</label><input id="fav-official" type="file" accept="image/*"></div>
+      <div><label for="fav-brand">Marque concernée</label><input id="fav-brand" placeholder="Ex. PayPal"></div>
+    </div>
+    <div class="row"><button id="fav-compare" type="button" class="secondary">Comparer les icônes</button></div>
+    <p id="fav-result" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>Domaines officiels de référence</h2>
+    <p class="muted">Le vrai domaine est celui juste avant le premier <code>/</code>, lu de droite à gauche. <code>paypal.com.secure-login.example</code> appartient à <code>secure-login.example</code>, pas à PayPal.</p>
+    <label for="brand-search">Chercher une marque</label>
+    <input id="brand-search" placeholder="Ex. banque, poste, amazon…">
+    <div id="brands"></div>
+  </section>
+
+  <section class="card">
+    <h2>Signaler</h2>
+    <ul id="report-links"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Historique et listes (local uniquement)</h2>
+    <div class="row">
+      <button id="export" type="button" class="secondary">Exporter JSON</button>
+      <label class="secondary" style="display:inline-block;padding:11px 18px;border-radius:999px;border:1px solid var(--border);background:#1b2b4d;cursor:pointer">Importer JSON<input id="import" type="file" accept="application/json" hidden></label>
+      <button id="wipe" type="button" class="secondary">Tout effacer</button>
+    </div>
+    <div id="history"></div>
+  </section>
+
+  <section class="card">
+    <h2>Masterclass express : les 7 réflexes</h2>
+    <ol>
+      <li><strong>Lis le domaine de droite à gauche.</strong> Seul le domaine enregistrable compte.</li>
+      <li><strong>Le cadenas ne prouve rien.</strong> HTTPS chiffre la connexion, même vers un escroc.</li>
+      <li><strong>Urgence = piège.</strong> « Sous 24 h », « compte bloqué » : on t’empêche de réfléchir.</li>
+      <li><strong>Jamais de code, mot de passe ou carte par message.</strong> Aucune banque ne demande ça.</li>
+      <li><strong>Paiement intraçable = fuite.</strong> Carte cadeau, crypto, virement urgent : stop.</li>
+      <li><strong>Vérifie l’entreprise au registre officiel</strong> et compare adresse + activité avec le site.</li>
+      <li><strong>Entre par la porte officielle</strong> : tape l’adresse toi-même ou passe par l’app officielle, jamais par le lien reçu.</li>
+    </ol>
+    <details><summary>Sources en ligne utilisées (gratuites, seulement sur clic)</summary>
+      <ul>
+        <li>RDAP — registre officiel du domaine (âge, registrar, statut).</li>
+        <li>DNS via Cloudflare 1.1.1.1 (DoH) — A/AAAA/MX/NS, SPF, DMARC.</li>
+        <li>Certificate Transparency (crt.sh) — certificats TLS publics.</li>
+        <li>Annuaire des entreprises data.gouv.fr (INSEE/INPI) — existence, activité, adresse, dirigeants.</li>
+      </ul>
+      <p class="muted">Aucun compte, aucune clé, aucun traqueur. Si une source ne répond pas, elle est marquée « indisponible » — jamais inventée.</p>
+    </details>
+    <details><summary>Limites honnêtes</summary>
+      <p>Un score faible n’est pas une garantie et un score élevé n’est pas une preuve judiciaire. Un site honnête récent peut sembler suspect ; un site d’arnaque ancien et bien copié peut sembler propre. En cas de doute sur un paiement : contacte ta banque et l’entreprise par leurs canaux officiels.</p>
+    </details>
+  </section>
+</main>
+<footer>Scam Shield — outil local, gratuit, sans compte ni traqueur. Tes listes et ton historique restent dans ton navigateur.</footer>
+
+<script>/*__ENGINE__*/</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('scamshield.' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('scamshield.' + k, JSON.stringify(v)); } catch {} }
+};
+let last = null;
+
+function verdictClass(v) { return v === 'critique' ? 'b-critique' : v === 'élevé' ? 'b-eleve' : v === 'à vérifier' ? 'b-verifier' : 'b-faible'; }
+function scoreColor(s) { return s >= 70 ? '#ff2e63' : s >= 45 ? '#ff5a5a' : s >= 20 ? '#ffb020' : '#2ecc71'; }
+
+function render(result) {
+  last = result;
+  $('result-card').hidden = false;
+  $('score-num').textContent = result.score;
+  const g = $('gauge'); g.style.setProperty('--p', result.score); g.style.setProperty('--c', scoreColor(result.score));
+  const v = $('verdict'); v.textContent = 'Risque ' + result.verdict; v.className = 'badge ' + verdictClass(result.verdict);
+  $('confidence').textContent = 'Confiance de l’analyse : ' + result.confidence + '% (plus il y a de vérifications, plus elle monte — le risque, lui, ne descend jamais tout seul).';
+  $('target').textContent = result.registrableDomain ? 'Vrai domaine analysé : ' + result.registrableDomain : '';
+  $('findings').innerHTML = result.findings.map(f =>
+    `<div class="finding ${esc(f.level)}"><span class="pts">${f.points > 0 ? '+' + f.points : f.points < 0 ? f.points : ''}</span>${esc(f.text)}</div>`).join('');
+  $('advice').innerHTML = result.advice.map(a => `<li>${esc(a)}</li>`).join('');
+  const checks = result.checks || [];
+  $('online-results').innerHTML = checks.length ? '<h3>Vérifications en ligne</h3>' + checks.map(c => {
+    if (c.status !== 'live') return `<div class="finding medium"><strong>${esc(c.source)}</strong> : indisponible (${esc(c.error || 'erreur')}). Aucune conclusion tirée.</div>`;
+    let detail = '';
+    if (c.data && c.data.results) detail = c.data.results.map(r =>
+      `<div>${esc(r.name)} — SIREN ${esc(r.siren)} — ${r.active ? 'active' : '<strong>cessée</strong>'}${r.created ? ' — créée le ' + esc(r.created) : ''}${r.address ? '<br><span class="muted">' + esc(r.address) + '</span>' : ''}</div>`).join('');
+    else if (c.data) detail = '<code>' + esc(JSON.stringify(c.data)) + '</code>';
+    return `<div class="finding good"><strong>${esc(c.source)}</strong><br>${detail}</div>`;
+  }).join('') : '';
+  const hist = store.get('history', []);
+  hist.unshift({ at: new Date().toISOString(), input: $('input').value.slice(0, 300), score: result.score, verdict: result.verdict });
+  store.set('history', hist.slice(0, 50));
+  renderHistory();
+  $('result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function localListsCheck(result) {
+  const domain = result.registrableDomain;
+  if (!domain) return result;
+  if (store.get('block', []).includes(domain)) {
+    result.findings.unshift({ level: 'critical', points: 0, code: 'user-block', text: 'Tu as bloqué ce domaine dans ta liste locale.' });
+    result.score = Math.max(result.score, 85); result.verdict = 'critique';
+  } else if (store.get('allow', []).includes(domain)) {
+    result.findings.unshift({ level: 'info', points: 0, code: 'user-allow', text: 'Domaine dans ta liste « connu ». Ça ne le rend pas sûr : un site connu peut être piraté.' });
+  }
+  return result;
+}
+
+$('analyze').addEventListener('click', () => render(localListsCheck(ScamShield.analyzeUrl($('input').value))));
+$('online').addEventListener('click', async () => {
+  const btn = $('online'); btn.disabled = true; btn.textContent = 'Vérification en cours…';
+  try {
+    const base = ScamShield.analyzeUrl($('input').value);
+    const checks = await ScamShield.runOnlineChecks(base.parsed, $('company').value.trim() || null);
+    render(localListsCheck(ScamShield.mergeOnline(base, checks)));
+  } finally { btn.disabled = false; btn.textContent = 'Vérifier aussi en ligne (sources officielles)'; }
+});
+$('clear').addEventListener('click', () => { $('input').value = ''; $('company').value = ''; $('result-card').hidden = true; });
+document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => { $('input').value = b.dataset.sample; $('analyze').click(); }));
+$('allow').addEventListener('click', () => { if (last?.registrableDomain) { const l = store.get('allow', []); if (!l.includes(last.registrableDomain)) l.push(last.registrableDomain); store.set('allow', l); renderHistory(); } });
+$('block').addEventListener('click', () => { if (last?.registrableDomain) { const l = store.get('block', []); if (!l.includes(last.registrableDomain)) l.push(last.registrableDomain); store.set('block', l); renderHistory(); } });
+$('copy-report').addEventListener('click', async () => {
+  if (!last) return;
+  const text = `Scam Shield — risque ${last.score}/100 (${last.verdict}), confiance ${last.confidence}%\n` +
+    last.findings.map(f => `- ${f.text}`).join('\n') + '\nScore prudent, pas une garantie.';
+  try { await navigator.clipboard.writeText(text); $('copy-report').textContent = 'Rapport copié ✓'; } catch { $('copy-report').textContent = 'Copie impossible ici'; }
+});
+
+async function fileHash(file) {
+  const bmp = await createImageBitmap(file);
+  const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 64;
+  const ctx = canvas.getContext('2d'); ctx.drawImage(bmp, 0, 0, 64, 64);
+  return ScamShield.averageHash(ctx.getImageData(0, 0, 64, 64).data, 64, 64);
+}
+$('fav-compare').addEventListener('click', async () => {
+  const a = $('fav-site').files[0], b = $('fav-official').files[0];
+  if (!a || !b) { $('fav-result').textContent = 'Choisis les deux icônes d’abord.'; return; }
+  const [ha, hb] = await Promise.all([fileHash(a), fileHash(b)]);
+  const d = ScamShield.hashDistance(ha, hb);
+  const brand = $('fav-brand').value.trim() || 'la marque';
+  $('fav-result').textContent = d <= 6
+    ? `Distance visuelle ${d}/64 : quasi identique à ${brand}. Si le domaine n’est pas officiel, c’est une copie probable.`
+    : d <= 14 ? `Distance visuelle ${d}/64 : ressemblant à ${brand}. Prudence.`
+    : `Distance visuelle ${d}/64 : différent de ${brand}. N’exclut pas une arnaque sans logo.`;
+});
+
+function renderBrands(filter) {
+  const q = ScamShield.foldConfusables(filter || '');
+  const rows = ScamShield.BRANDS.filter(b => !q || ScamShield.foldConfusables(b.name).includes(q) || b.domains.some(d => d.includes(q)))
+    .map(b => `<tr><td>${esc(b.name)}</td><td>${b.domains.map(d => '<code>' + esc(d) + '</code>').join(' ')}</td></tr>`).join('');
+  $('brands').innerHTML = rows ? `<table><thead><tr><th>Marque</th><th>Domaines officiels</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">Aucune marque de la liste. Vérifie sur le site officiel connu.</p>';
+}
+$('brand-search').addEventListener('input', e => renderBrands(e.target.value));
+renderBrands('');
+
+$('report-links').innerHTML = ScamShield.REPORT_LINKS.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></li>`).join('');
+
+function renderHistory() {
+  const hist = store.get('history', []), allow = store.get('allow', []), block = store.get('block', []);
+  $('history').innerHTML =
+    (block.length ? `<p><strong>Bloqués :</strong> ${block.map(esc).join(', ')}</p>` : '') +
+    (allow.length ? `<p><strong>Connus :</strong> ${allow.map(esc).join(', ')}</p>` : '') +
+    (hist.length ? '<table><thead><tr><th>Quand</th><th>Entrée</th><th>Risque</th></tr></thead><tbody>' +
+      hist.slice(0, 10).map(h => `<tr><td>${esc(h.at.slice(0, 10))}</td><td>${esc(h.input)}</td><td>${h.score}/100 (${esc(h.verdict)})</td></tr>`).join('') + '</tbody></table>'
+      : '<p class="muted">Aucune analyse pour l’instant.</p>');
+}
+renderHistory();
+$('export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ allow: store.get('allow', []), block: store.get('block', []), history: store.get('history', []) }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'scam-shield-export.json'; a.click(); URL.revokeObjectURL(a.href);
+});
+$('import').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); if (Array.isArray(j.allow)) store.set('allow', j.allow); if (Array.isArray(j.block)) store.set('block', j.block); if (Array.isArray(j.history)) store.set('history', j.history); renderHistory(); } catch { alert('Fichier illisible.'); }
+});
+$('wipe').addEventListener('click', () => { ['allow','block','history'].forEach(k => localStorage.removeItem('scamshield.' + k)); renderHistory(); });
+
+const params = new URLSearchParams(location.search);
+if (params.get('q')) { $('input').value = params.get('q'); $('analyze').click(); }
+</script>
+</body>
+</html>

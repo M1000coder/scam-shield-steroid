@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Scam Shield — options</title>
+<style>body{max-width:720px;margin:auto;padding:24px;font-family:system-ui,sans-serif;background:#0b1220;color:#eef3ff;line-height:1.55}
+.card{background:#121c30;border:1px solid #24365c;border-radius:16px;padding:18px;margin:16px 0}
+button{background:#ffb020;color:#1a1200;border:0;border-radius:999px;padding:10px 16px;font-weight:750;cursor:pointer;font:inherit}
+textarea{width:100%;box-sizing:border-box;background:#0a1428;color:#eef3ff;border:1px solid #24365c;border-radius:12px;padding:10px;font:inherit}
+.muted{color:#a9b8d6}a{color:#8ec5ff}</style></head><body>
+<h1>🛡️ Scam Shield — options</h1>
+<div class="card">
+  <h2>Vérification automatique</h2>
+  <p>Quand elle est activée, chaque page visitée est analysée <strong>localement</strong> (aucun envoi réseau) et un badge/bandeau apparaît en cas de risque élevé. Le navigateur demandera ton autorisation d’accès aux sites : sans elle, rien ne se passe.</p>
+  <label><input type="checkbox" id="auto"> Activer la vérification automatique locale</label>
+  <p class="muted" id="auto-status"></p>
+</div>
+<div class="card">
+  <h2>Domaines bloqués</h2>
+  <p class="muted">Un domaine par ligne. Bandeau d’alerte dès l’arrivée sur ces domaines.</p>
+  <textarea id="block" rows="6" placeholder="exemple-arnaque.fr"></textarea>
+  <h2>Domaines connus</h2>
+  <textarea id="allow" rows="4"></textarea>
+  <p><button id="save" type="button">Enregistrer</button> <span id="saved" class="muted"></span></p>
+</div>
+<div class="card">
+  <h2>Confidentialité</h2>
+  <p>Aucun compte, aucun traqueur, aucun serveur Scam Shield. L’analyse locale ne quitte pas ton navigateur. La vérification en ligne (bouton dans la popup) envoie uniquement le domaine / le nom d’entreprise à : RDAP, Cloudflare DNS, crt.sh et l’Annuaire des entreprises (data.gouv.fr).</p>
+</div>
+<script src="options.js"></script>
+</body></html>

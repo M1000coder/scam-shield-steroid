@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Scam Shield — anti-arnaque",
+  "version": "1.0.0",
+  "description": "Vérifie le site actuel : copies de marques, typosquatting, homoglyphes, âge du domaine et entreprise au registre officiel. Local d'abord, sans traqueur.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Scam Shield : vérifier ce site"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "contextMenus"
+  ],
+  "optional_permissions": [
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://rdap.org/*",
+    "https://cloudflare-dns.com/*",
+    "https://crt.sh/*",
+    "https://recherche-entreprises.api.gouv.fr/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "options_page": "options.html",
+  "icons": {
+    "128": "icon128.png"
+  }
+}
